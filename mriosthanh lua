@@ -1,0 +1,577 @@
+-- Delta VNG Script - Mriosthanh Hub
+-- Tác giả: mriosthanh
+-- Phiên bản: 13.0 (Cập nhật Key & Link4M mới)
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Camera = workspace.CurrentCamera
+local LocalPlayer = Players.LocalPlayer
+
+-- Clean UI cũ nếu có
+if game.CoreGui:FindFirstChild("MriosthanhHub") then
+    game.CoreGui.MriosthanhHub:Destroy()
+end
+
+---------------------------------------------------------
+-- CÀI ĐẶT KEY & LINK MỚI
+---------------------------------------------------------
+local CORRECT_KEY = "mriosthanh_67" -- Key mới của bạn
+local KEY_LINK = "https://link4m.net/Ap7w0" -- Link rút gọn mới
+
+---------------------------------------------------------
+-- 1. SCREEN GUI CHÍNH
+---------------------------------------------------------
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "MriosthanhHub"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game.CoreGui
+
+---------------------------------------------------------
+-- 2. MÀN HÌNH NHẬP KEY (KEY SYSTEM)
+---------------------------------------------------------
+local KeyFrame = Instance.new("Frame")
+KeyFrame.Name = "KeyFrame"
+KeyFrame.Size = UDim2.new(0, 380, 0, 220)
+KeyFrame.Position = UDim2.new(0.5, -190, 0.5, -110)
+KeyFrame.BackgroundColor3 = Color3.fromRGB(25, 28, 38)
+KeyFrame.Active = true
+KeyFrame.Draggable = true
+KeyFrame.Parent = ScreenGui
+
+local KeyCorner = Instance.new("UICorner", KeyFrame)
+KeyCorner.CornerRadius = UDim.new(0, 10)
+
+local KeyTitle = Instance.new("TextLabel")
+KeyTitle.Size = UDim2.new(1, 0, 0, 40)
+KeyTitle.BackgroundTransparency = 1
+KeyTitle.Text = "mriosthanh Hub - Hệ Thống Key"
+KeyTitle.TextColor3 = Color3.fromRGB(0, 200, 255)
+KeyTitle.TextSize = 18
+KeyTitle.Font = Enum.Font.SourceSansBold
+KeyTitle.Parent = KeyFrame
+
+local KeyInput = Instance.new("TextBox")
+KeyInput.Size = UDim2.new(0.85, 0, 0, 35)
+KeyInput.Position = UDim2.new(0.075, 0, 0.25, 0)
+KeyInput.BackgroundColor3 = Color3.fromRGB(18, 20, 28)
+KeyInput.PlaceholderText = "Nhập Key vào đây..."
+KeyInput.Text = ""
+KeyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeyInput.Font = Enum.Font.SourceSans
+KeyInput.TextSize = 15
+KeyInput.Parent = KeyFrame
+
+local KeyInputCorner = Instance.new("UICorner", KeyInput)
+KeyInputCorner.CornerRadius = UDim.new(0, 6)
+
+local StatusText = Instance.new("TextLabel")
+StatusText.Size = UDim2.new(0.9, 0, 0, 30)
+StatusText.Position = UDim2.new(0.05, 0, 0.43, 0)
+StatusText.BackgroundTransparency = 1
+StatusText.Text = "Vui lòng nhập Key để sử dụng script"
+StatusText.TextColor3 = Color3.fromRGB(180, 180, 180)
+StatusText.TextSize = 12
+StatusText.Font = Enum.Font.SourceSans
+StatusText.TextWrapped = true
+StatusText.Parent = KeyFrame
+
+-- Nút Xác Nhận
+local SubmitBtn = Instance.new("TextButton")
+SubmitBtn.Size = UDim2.new(0.4, 0, 0, 35)
+SubmitBtn.Position = UDim2.new(0.075, 0, 0.7, 0)
+SubmitBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+SubmitBtn.Text = "Xác nhận"
+SubmitBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+SubmitBtn.Font = Enum.Font.SourceSansBold
+SubmitBtn.TextSize = 15
+SubmitBtn.Parent = KeyFrame
+
+local SubmitCorner = Instance.new("UICorner", SubmitBtn)
+SubmitCorner.CornerRadius = UDim.new(0, 6)
+
+-- Nút Free Key
+local FreeKeyBtn = Instance.new("TextButton")
+FreeKeyBtn.Size = UDim2.new(0.4, 0, 0, 35)
+FreeKeyBtn.Position = UDim2.new(0.525, 0, 0.7, 0)
+FreeKeyBtn.BackgroundColor3 = Color3.fromRGB(45, 180, 90)
+FreeKeyBtn.Text = "Free Key"
+FreeKeyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+FreeKeyBtn.Font = Enum.Font.SourceSansBold
+FreeKeyBtn.TextSize = 15
+FreeKeyBtn.Parent = KeyFrame
+
+local FreeCorner = Instance.new("UICorner", FreeKeyBtn)
+FreeCorner.CornerRadius = UDim.new(0, 6)
+
+-- Sự kiện bấm nút Free Key
+FreeKeyBtn.MouseButton1Click:Connect(function()
+    if setclipboard then
+        setclipboard(KEY_LINK)
+    end
+    StatusText.Text = "Đã sao chép link này: " .. KEY_LINK
+    StatusText.TextColor3 = Color3.fromRGB(0, 255, 150)
+end)
+
+---------------------------------------------------------
+-- 3. GIAO DIỆN CHÍNH (MAIN UI)
+---------------------------------------------------------
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 520, 0, 320)
+MainFrame.Position = UDim2.new(0.5, -260, 0.5, -160)
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 22, 30)
+MainFrame.ClipsDescendants = true
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Visible = false
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner", MainFrame)
+MainCorner.CornerRadius = UDim.new(0, 12)
+
+-- Thanh Tiêu Đề
+local TitleBar = Instance.new("Frame")
+TitleBar.Size = UDim2.new(1, 0, 0, 40)
+TitleBar.BackgroundColor3 = Color3.fromRGB(30, 33, 45)
+TitleBar.Parent = MainFrame
+
+local TitleBarCorner = Instance.new("UICorner", TitleBar)
+TitleBarCorner.CornerRadius = UDim.new(0, 12)
+
+local TitleText = Instance.new("TextLabel")
+TitleText.Size = UDim2.new(1, -20, 1, 0)
+TitleText.Position = UDim2.new(0, 15, 0, 0)
+TitleText.BackgroundTransparency = 1
+TitleText.Text = "mriosthanh Hub - v13.0"
+TitleText.TextColor3 = Color3.fromRGB(0, 200, 255)
+TitleText.TextSize = 20
+TitleText.Font = Enum.Font.SourceSansBold
+TitleText.TextXAlignment = Enum.TextXAlignment.Left
+TitleText.Parent = TitleBar
+
+-- Cột bên trái: CHỨC NĂNG
+local Sidebar = Instance.new("Frame")
+Sidebar.Size = UDim2.new(0, 150, 1, -40)
+Sidebar.Position = UDim2.new(0, 0, 0, 40)
+Sidebar.BackgroundColor3 = Color3.fromRGB(25, 28, 38)
+Sidebar.Parent = MainFrame
+
+local SidebarTitle = Instance.new("TextLabel")
+SidebarTitle.Size = UDim2.new(1, 0, 0, 25)
+SidebarTitle.BackgroundTransparency = 1
+SidebarTitle.Text = "CHỨC NĂNG"
+SidebarTitle.TextColor3 = Color3.fromRGB(180, 180, 180)
+SidebarTitle.TextSize = 13
+SidebarTitle.Font = Enum.Font.SourceSansBold
+SidebarTitle.Parent = Sidebar
+
+local SidebarList = Instance.new("UIListLayout")
+SidebarList.Parent = Sidebar
+SidebarList.SortOrder = Enum.SortOrder.LayoutOrder
+SidebarList.Padding = UDim.new(0, 4)
+
+-- Cột bên phải: TÁC DỤNG
+local ContentArea = Instance.new("Frame")
+ContentArea.Size = UDim2.new(1, -150, 1, -40)
+ContentArea.Position = UDim2.new(0, 150, 0, 40)
+ContentArea.BackgroundColor3 = Color3.fromRGB(15, 17, 23)
+ContentArea.Parent = MainFrame
+
+local ContentTitle = Instance.new("TextLabel")
+ContentTitle.Size = UDim2.new(1, 0, 0, 25)
+ContentTitle.BackgroundTransparency = 1
+ContentTitle.Text = "TÁC DỤNG"
+ContentTitle.TextColor3 = Color3.fromRGB(180, 180, 180)
+ContentTitle.TextSize = 13
+ContentTitle.Font = Enum.Font.SourceSansBold
+ContentTitle.Parent = ContentArea
+
+-- Quản lý các Trang
+local Pages = {}
+
+local function createPage(name)
+    local Page = Instance.new("ScrollingFrame")
+    Page.Name = name
+    Page.Size = UDim2.new(1, -20, 1, -35)
+    Page.Position = UDim2.new(0, 10, 0, 30)
+    Page.BackgroundTransparency = 1
+    Page.ScrollBarThickness = 4
+    Page.Visible = false
+    Page.Parent = ContentArea
+
+    local PageList = Instance.new("UIListLayout")
+    PageList.Parent = Page
+    PageList.SortOrder = Enum.SortOrder.LayoutOrder
+    PageList.Padding = UDim.new(0, 6)
+
+    Pages[name] = Page
+    return Page
+end
+
+local function showPage(name)
+    for pName, page in pairs(Pages) do
+        page.Visible = (pName == name)
+    end
+end
+
+local function addTabButton(name, targetPage)
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(1, -10, 0, 28)
+    Btn.Position = UDim2.new(0, 5, 0, 0)
+    Btn.BackgroundColor3 = Color3.fromRGB(35, 38, 50)
+    Btn.Text = name
+    Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Btn.Font = Enum.Font.SourceSansBold
+    Btn.TextSize = 13
+    Btn.Parent = Sidebar
+
+    local Corner = Instance.new("UICorner", Btn)
+    Corner.CornerRadius = UDim.new(0, 6)
+
+    Btn.MouseButton1Click:Connect(function()
+        showPage(targetPage)
+    end)
+end
+
+-- Tạo các trang mục
+createPage("UserPage")
+createPage("PlayerPage")
+createPage("AimbotPage")
+createPage("VipPage")
+createPage("SettingPage")
+
+-- Thêm các nút bên cột Chức Năng
+addTabButton("Tên dùng", "UserPage")
+addTabButton("Player", "PlayerPage")
+addTabButton("Aimbot", "AimbotPage")
+addTabButton("VIP", "VipPage")
+addTabButton("Cài đặt", "SettingPage")
+
+---------------------------------------------------------
+-- 4. HÀM TẠO NÚT BẤM / INPUT
+---------------------------------------------------------
+local function createToggle(page, text, callback)
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(1, 0, 0, 32)
+    Btn.BackgroundColor3 = Color3.fromRGB(40, 45, 60)
+    Btn.Text = text .. ": OFF"
+    Btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+    Btn.Font = Enum.Font.SourceSans
+    Btn.TextSize = 14
+    Btn.Parent = page
+
+    local Corner = Instance.new("UICorner", Btn)
+    Corner.CornerRadius = UDim.new(0, 6)
+
+    local state = false
+    Btn.MouseButton1Click:Connect(function()
+        state = not state
+        Btn.Text = text .. (state and ": ON" or ": OFF")
+        Btn.TextColor3 = state and Color3.fromRGB(0, 255, 150) or Color3.fromRGB(200, 200, 200)
+        callback(state)
+    end)
+end
+
+local function createInput(page, placeholder, callback)
+    local Box = Instance.new("TextBox")
+    Box.Size = UDim2.new(1, 0, 0, 28)
+    Box.BackgroundColor3 = Color3.fromRGB(25, 28, 38)
+    Box.PlaceholderText = placeholder
+    Box.Text = ""
+    Box.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Box.Font = Enum.Font.SourceSans
+    Box.TextSize = 13
+    Box.Parent = page
+
+    local Corner = Instance.new("UICorner", Box)
+    Corner.CornerRadius = UDim.new(0, 6)
+
+    Box.FocusLost:Connect(function(enter)
+        if enter then callback(Box.Text) end
+    end)
+end
+
+---------------------------------------------------------
+-- 5. TRANG TÊN DÙNG
+---------------------------------------------------------
+local UserLabel = Instance.new("TextLabel")
+UserLabel.Size = UDim2.new(1, 0, 0, 80)
+UserLabel.BackgroundTransparency = 1
+UserLabel.Text = "Tên bạn là:\n" .. LocalPlayer.Name .. " (@" .. LocalPlayer.DisplayName .. ")"
+UserLabel.TextColor3 = Color3.fromRGB(0, 220, 255)
+UserLabel.TextSize = 18
+UserLabel.Font = Enum.Font.SourceSansBold
+UserLabel.Parent = Pages.UserPage
+
+---------------------------------------------------------
+-- 6. TRANG PLAYER
+---------------------------------------------------------
+local walkSpeed = 16
+local jumpPower = 50
+local speedEnabled = false
+local jumpEnabled = false
+
+RunService.Stepped:Connect(function()
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+        local hum = LocalPlayer.Character.Humanoid
+        if speedEnabled then hum.WalkSpeed = walkSpeed end
+        if jumpEnabled then 
+            hum.UseJumpPower = true
+            hum.JumpPower = jumpPower 
+        end
+    end
+end)
+
+createToggle(Pages.PlayerPage, "Chạy nhanh", function(val)
+    speedEnabled = val
+    if not val and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+        LocalPlayer.Character.Humanoid.WalkSpeed = 16
+    end
+end)
+createInput(Pages.PlayerPage, "Nhập tốc độ (VD: 50)...", function(val)
+    walkSpeed = tonumber(val) or 16
+end)
+
+createToggle(Pages.PlayerPage, "Nhảy cao", function(val)
+    jumpEnabled = val
+    if not val and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+        LocalPlayer.Character.Humanoid.JumpPower = 50
+    end
+end)
+createInput(Pages.PlayerPage, "Nhập chiều cao nhảy (VD: 100)...", function(val)
+    jumpPower = tonumber(val) or 50
+end)
+
+---------------------------------------------------------
+-- 7. TRANG AIMBOT, ESP LINE & BOX 3D TRẮNG (REAL-TIME)
+---------------------------------------------------------
+local espEnabled = false
+local aimEnabled = false
+local fovEnabled = false
+
+local fovCircle = Drawing.new("Circle")
+fovCircle.Position = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
+fovCircle.Radius = 100
+fovCircle.Color = Color3.fromRGB(255, 255, 255)
+fovCircle.Thickness = 1.5
+fovCircle.Filled = false
+fovCircle.Visible = false
+
+createToggle(Pages.AimbotPage, "ESP (Line & Box 3D Trắng)", function(val)
+    espEnabled = val
+end)
+
+createToggle(Pages.AimbotPage, "Aim (Nhẹ & Mượt)", function(val)
+    aimEnabled = val
+end)
+
+createToggle(Pages.AimbotPage, "Hiện vòng FOV", function(val)
+    fovEnabled = val
+    fovCircle.Visible = val
+end)
+
+RunService.RenderStepped:Connect(function()
+    fovCircle.Position = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
+
+    if aimEnabled then
+        local closestChar = nil
+        local shortestDist = 150
+
+        for _, player in pairs(Players:GetPlayers()) do
+            if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("Head") then
+                local head = player.Character.Head
+                local pos, onScreen = Camera:WorldToViewportPoint(head.Position)
+                if onScreen then
+                    local mousePos = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
+                    local dist = (Vector2.new(pos.X, pos.Y) - mousePos).Magnitude
+                    if dist < shortestDist then
+                        shortestDist = dist
+                        closestChar = player.Character
+                    end
+                end
+            end
+        end
+
+        if closestChar and closestChar:FindFirstChild("Head") then
+            local targetCFrame = CFrame.new(Camera.CFrame.Position, closestChar.Head.Position)
+            Camera.CFrame = Camera.CFrame:Lerp(targetCFrame, 0.05)
+        end
+    end
+end)
+
+local espStorage = {}
+
+local function cleanESP()
+    for char, item in pairs(espStorage) do
+        if item.Box then item.Box:Destroy() end
+        if item.Line then item.Line:Remove() end
+    end
+    espStorage = {}
+end
+
+RunService.RenderStepped:Connect(function()
+    if not espEnabled then
+        cleanESP()
+        return
+    end
+
+    local currentTargets = {}
+    for _, p in pairs(Players:GetPlayers()) do
+        if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+            currentTargets[p.Character] = true
+        end
+    end
+    for _, obj in pairs(workspace:GetChildren()) do
+        if obj:IsA("Model") and obj:FindFirstChild("Humanoid") and obj:FindFirstChild("HumanoidRootPart") and not Players:GetPlayerFromCharacter(obj) then
+            if obj ~= LocalPlayer.Character then currentTargets[obj] = true end
+        end
+    end
+
+    for char, item in pairs(espStorage) do
+        if not currentTargets[char] or not char:FindFirstChild("HumanoidRootPart") then
+            if item.Box then item.Box:Destroy() end
+            if item.Line then item.Line:Remove() end
+            espStorage[char] = nil
+        end
+    end
+
+    for char, _ in pairs(currentTargets) do
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            local pos, onScreen = Camera:WorldToViewportPoint(hrp.Position)
+
+            if not espStorage[char] then
+                local box = Instance.new("SelectionBox")
+                box.Color3 = Color3.fromRGB(255, 255, 255)
+                box.LineThickness = 0.04
+                box.Adornee = char
+                box.Parent = game.CoreGui
+
+                local line = Drawing.new("Line")
+                line.Color = Color3.fromRGB(255, 255, 255)
+                line.Thickness = 1.5
+
+                espStorage[char] = {Box = box, Line = line}
+            end
+
+            local espData = espStorage[char]
+            if onScreen then
+                espData.Box.Visible = true
+                espData.Line.Visible = true
+                espData.Line.From = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y)
+                espData.Line.To = Vector2.new(pos.X, pos.Y)
+            else
+                espData.Box.Visible = false
+                espData.Line.Visible = false
+            end
+        end
+    end
+end)
+
+---------------------------------------------------------
+-- 8. TRANG VIP (Ante - Tay Dài Nhỏ Vươn Lên)
+---------------------------------------------------------
+local originalArmData = {}
+local anteLoop = nil
+
+createToggle(Pages.VipPage, "Ante (Tay dài nhỏ vươn lên)", function(val)
+    local char = LocalPlayer.Character
+    if not char then return end
+
+    if val then
+        for _, part in pairs(char:GetChildren()) do
+            if part.Name:find("Arm") or part.Name:find("Hand") then
+                if not originalArmData[part] then originalArmData[part] = part.Size end
+                part.Size = Vector3.new(0.3, 10, 0.3)
+            end
+        end
+
+        anteLoop = RunService.Stepped:Connect(function()
+            if LocalPlayer.Character then
+                for _, part in pairs(LocalPlayer.Character:GetChildren()) do
+                    if part.Name:find("Arm") or part.Name:find("Hand") then
+                        part.CFrame = LocalPlayer.Character.HumanoidRootPart.CFrame * CFrame.new(0, 5, 0) * CFrame.Angles(math.rad(90), 0, 0)
+                    end
+                end
+            end
+        end)
+    else
+        if anteLoop then anteLoop:Disconnect() anteLoop = nil end
+        for part, size in pairs(originalArmData) do
+            if part and part.Parent then part.Size = size end
+        end
+        originalArmData = {}
+    end
+end)
+
+---------------------------------------------------------
+-- 9. TRANG CÀI ĐẶT
+---------------------------------------------------------
+local InfoLabel = Instance.new("TextLabel")
+InfoLabel.Size = UDim2.new(1, 0, 1, 0)
+InfoLabel.BackgroundTransparency = 1
+InfoLabel.Text = "Người sản xuất: mriosthanh\n\nPhiên bản: 13.0 (Update Link4M & Key)\n\nBạn đang xài bản FREE của mriosthanh"
+InfoLabel.TextColor3 = Color3.fromRGB(0, 220, 255)
+InfoLabel.TextSize = 16
+InfoLabel.Font = Enum.Font.SourceSansBold
+InfoLabel.TextYAlignment = Enum.TextYAlignment.Top
+InfoLabel.Parent = Pages.SettingPage
+
+---------------------------------------------------------
+-- 10. NÚT ẨN MENU ("tt")
+---------------------------------------------------------
+local ToggleButton = Instance.new("TextButton")
+ToggleButton.Size = UDim2.new(0, 45, 0, 45)
+ToggleButton.Position = UDim2.new(0, 15, 0.5, -22)
+ToggleButton.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+ToggleButton.Text = "tt"
+ToggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleButton.Font = Enum.Font.SourceSansBold
+ToggleButton.TextSize = 20
+ToggleButton.Active = true
+ToggleButton.Draggable = true
+ToggleButton.Visible = false
+ToggleButton.Parent = ScreenGui
+
+local CircleCorner = Instance.new("UICorner", ToggleButton)
+CircleCorner.CornerRadius = UDim.new(1, 0)
+
+local HideBtn = Instance.new("TextButton")
+HideBtn.Size = UDim2.new(1, -10, 0, 28)
+HideBtn.BackgroundColor3 = Color3.fromRGB(150, 40, 40)
+HideBtn.Text = "Ẩn Menu"
+HideBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+HideBtn.Font = Enum.Font.SourceSansBold
+HideBtn.TextSize = 13
+HideBtn.Parent = Sidebar
+
+local HideCorner = Instance.new("UICorner", HideBtn)
+HideCorner.CornerRadius = UDim.new(0, 6)
+
+local function toggleMenu()
+    MainFrame.Visible = not MainFrame.Visible
+end
+
+HideBtn.MouseButton1Click:Connect(toggleMenu)
+ToggleButton.MouseButton1Click:Connect(toggleMenu)
+
+---------------------------------------------------------
+-- SỰ KIỆN XÁC NHẬN KEY
+---------------------------------------------------------
+SubmitBtn.MouseButton1Click:Connect(function()
+    if KeyInput.Text == CORRECT_KEY then
+        StatusText.Text = "Key chính xác! Đang mở Hub..."
+        StatusText.TextColor3 = Color3.fromRGB(0, 255, 120)
+        task.wait(1)
+        
+        KeyFrame:Destroy()
+        MainFrame.Visible = true
+        ToggleButton.Visible = true
+        showPage("UserPage")
+    else
+        StatusText.Text = "Key không đúng! Vui lòng lấy key từ link Free Key."
+        StatusText.TextColor3 = Color3.fromRGB(255, 60, 60)
+    end
+end)
